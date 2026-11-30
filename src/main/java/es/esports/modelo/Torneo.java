@@ -173,3 +173,4 @@ public class Torneo {
                 + ", " + estado + ", equipos=" + equipos.size() + "/" + maxEquipos + "}";
     }
 }
+

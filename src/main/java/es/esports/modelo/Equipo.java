@@ -26,7 +26,7 @@ public class Equipo {
      * @param organizacion organización a la que pertenece; no puede estar vacía
      * @throws CampoObligatorioException si algún argumento no es válido
      */
-    public Equipo(String nombre, String tag, Juego juego, String organizacion) {
+    public Equipo(String nombre, String tag, Juego juego, String organizacion) throws CampoObligatorioException, ValorFueraDeRangoException {
         setNombre(nombre);
         setTag(tag);
         setJuego(juego);
