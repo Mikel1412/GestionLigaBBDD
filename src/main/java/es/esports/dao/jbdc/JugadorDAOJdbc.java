@@ -4,10 +4,13 @@ import es.esports.dao.JugadorDAO;
 import es.esports.excepciones.DAOException;
 import es.esports.excepciones.DuplicadoException;
 import es.esports.excepciones.NoEncontradoException;
+import es.esports.excepciones.reglaNegocioException.CampoObligatorioException;
 import es.esports.excepciones.reglaNegocioException.JuegoIncompatibleException;
 import es.esports.excepciones.reglaNegocioException.JugadorSinEquipoException;
 import es.esports.excepciones.reglaNegocioException.JugadorYaFichadoException;
 import es.esports.excepciones.reglaNegocioException.PlantillaLlenaException;
+import es.esports.excepciones.reglaNegocioException.RolInvalidoException;
+import es.esports.excepciones.reglaNegocioException.ValorFueraDeRangoException;
 import es.esports.modelo.Equipo;
 import es.esports.modelo.Juego;
 import es.esports.modelo.Jugador;
@@ -73,19 +76,23 @@ public class JugadorDAOJdbc implements JugadorDAO {
                 if (!rs.next()) {
                     throw new NoEncontradoException("No existe el jugador " + nickname);
                 }
-                return new Jugador(
-                        rs.getString("nickname"),
+                Jugador jugador = new Jugador(
                         rs.getString("nombre"),
                         rs.getString("apellido1"),
                         rs.getString("apellido2"),
+                        rs.getString("nickname"),
                         rs.getInt("edad"),
                         Juego.valueOf(rs.getString("juego")),
                         Rol.valueOf(rs.getString("rol1")),
                         rs.getString("rol2") == null ? null : Rol.valueOf(rs.getString("rol2")),
                         rs.getString("equipo"));
+                jugador.setTitular(rs.getBoolean("titular"));
+                return jugador;
             }
         } catch (SQLException e) {
             throw new DAOException("Error al leer el jugador " + nickname + ": " + e.getMessage(), e);
+        } catch (RolInvalidoException | CampoObligatorioException | ValorFueraDeRangoException e) {
+            throw new DAOException("Datos no válidos en la BD para el jugador " + nickname + ": " + e.getMessage(), e);
         }
     }
 
@@ -97,7 +104,7 @@ public class JugadorDAOJdbc implements JugadorDAO {
              PreparedStatement ps = conexion.prepareStatement(sql);
              ResultSet rs = ps.executeQuery()) {
             while (rs.next()) {
-                jugadores.add(new Jugador(
+                Jugador jugador = new Jugador(
                         rs.getString("nombre"),
                         rs.getString("apellido1"),
                         rs.getString("apellido2"),
@@ -106,11 +113,15 @@ public class JugadorDAOJdbc implements JugadorDAO {
                         Juego.valueOf(rs.getString("juego")),
                         Rol.valueOf(rs.getString("rol1")),
                         rs.getString("rol2") == null ? null : Rol.valueOf(rs.getString("rol2")),
-                        rs.getString("equipo")));
+                        rs.getString("equipo"));
+                jugador.setTitular(rs.getBoolean("titular"));
+                jugadores.add(jugador);
             }
             return jugadores;
         } catch (SQLException e) {
             throw new DAOException("Error al leer los jugadores: " + e.getMessage(), e);
+        } catch (RolInvalidoException | CampoObligatorioException | ValorFueraDeRangoException e) {
+            throw new DAOException("Datos no válidos en la BD: " + e.getMessage(), e);
         }
     }
 
@@ -178,20 +189,24 @@ public class JugadorDAOJdbc implements JugadorDAO {
              PreparedStatement ps = conexion.prepareStatement(sql);
              ResultSet rs = ps.executeQuery()) {
             while (rs.next()) {
-                jugadores.add(new Jugador(
-                        rs.getString("nickname"),
+                Jugador jugador = new Jugador(
                         rs.getString("nombre"),
                         rs.getString("apellido1"),
                         rs.getString("apellido2"),
+                        rs.getString("nickname"),
                         rs.getInt("edad"),
                         Juego.valueOf(rs.getString("juego")),
                         Rol.valueOf(rs.getString("rol1")),
                         rs.getString("rol2") == null ? null : Rol.valueOf(rs.getString("rol2")),
-                        rs.getString("equipo")));
+                        rs.getString("equipo"));
+                jugador.setTitular(rs.getBoolean("titular"));
+                jugadores.add(jugador);
             }
             return jugadores;
         } catch (SQLException e) {
             throw new DAOException("Error al leer los jugadores libres: " + e.getMessage(), e);
+        } catch (RolInvalidoException | CampoObligatorioException | ValorFueraDeRangoException e) {
+            throw new DAOException("Datos no válidos en la BD: " + e.getMessage(), e);
         }
     }
 
@@ -204,21 +219,25 @@ public class JugadorDAOJdbc implements JugadorDAO {
             ps.setString(1, juego.name());
             try (ResultSet rs = ps.executeQuery()) {
                 while (rs.next()) {
-                    jugadores.add(new Jugador(
-                            rs.getString("nickname"),
+                    Jugador jugador = new Jugador(
                             rs.getString("nombre"),
                             rs.getString("apellido1"),
                             rs.getString("apellido2"),
+                            rs.getString("nickname"),
                             rs.getInt("edad"),
                             Juego.valueOf(rs.getString("juego")),
                             Rol.valueOf(rs.getString("rol1")),
                             rs.getString("rol2") == null ? null : Rol.valueOf(rs.getString("rol2")),
-                            rs.getString("equipo")));
+                            rs.getString("equipo"));
+                    jugador.setTitular(rs.getBoolean("titular"));
+                    jugadores.add(jugador);
                 }
             }
             return jugadores;
         } catch (SQLException e) {
             throw new DAOException("Error al buscar jugadores de " + juego + ": " + e.getMessage(), e);
+        } catch (RolInvalidoException | CampoObligatorioException | ValorFueraDeRangoException e) {
+            throw new DAOException("Datos no válidos en la BD: " + e.getMessage(), e);
         }
     }
 
@@ -401,21 +420,25 @@ public class JugadorDAOJdbc implements JugadorDAO {
             ps.setString(1, equipo);
             try (ResultSet rs = ps.executeQuery()) {
                 while (rs.next()) {
-                    jugadores.add(new Jugador(
-                            rs.getString("nickname"),
+                    Jugador jugador = new Jugador(
                             rs.getString("nombre"),
                             rs.getString("apellido1"),
                             rs.getString("apellido2"),
+                            rs.getString("nickname"),
                             rs.getInt("edad"),
                             Juego.valueOf(rs.getString("juego")),
                             Rol.valueOf(rs.getString("rol1")),
                             rs.getString("rol2") == null ? null : Rol.valueOf(rs.getString("rol2")),
-                            rs.getString("equipo")));
+                            rs.getString("equipo"));
+                    jugador.setTitular(rs.getBoolean("titular"));
+                    jugadores.add(jugador);
                 }
             }
             return jugadores;
         } catch (SQLException e) {
             throw new DAOException("Error al leer los jugadores del equipo " + equipo + ": " + e.getMessage(), e);
+        } catch (RolInvalidoException | CampoObligatorioException | ValorFueraDeRangoException e) {
+            throw new DAOException("Datos no válidos en la BD: " + e.getMessage(), e);
         }
     }
 
