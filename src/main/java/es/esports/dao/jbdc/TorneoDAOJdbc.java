@@ -8,17 +8,52 @@ import es.esports.excepciones.NoEncontradoException;
 import es.esports.excepciones.reglaNegocioException.*;
 import es.esports.modelo.*;
 
-import java.sql.Connection;
-import java.sql.PreparedStatement;
-import java.sql.ResultSet;
-import java.sql.SQLException;
+import java.sql.*;
 import java.util.ArrayList;
 import java.util.List;
 
-public class TorneoDAOJdbc implements TorneoDAO {
-    @Override
-    public void crear(Torneo torneo) throws DuplicadoException, DAOException {
+import static es.esports.dao.jbdc.CodigosSQLState.CLAVE_AJENA;
+import static es.esports.dao.jbdc.CodigosSQLState.CLAVE_DUPLICADA;
 
+public class TorneoDAOJdbc implements TorneoDAO {
+
+    private static final String COLUMNAS = "nombre, estado, juego, formato, fechaI, fechaF, maxEquipos";
+
+    /*falta añadir los equipos*/
+    @Override
+    public void crear(Torneo torneo) throws DuplicadoException, DAOException, NoEncontradoException {
+        String sql = "INSERT INTO torneo (" + COLUMNAS + ") VALUES "
+                + "(?, CAST(? AS torneo_estado_emun),CAST(? AS juego_enum), CAST(? AS formato_enum),? ,? ,?)";
+        try (Connection conexion = GestorConexiones.getConexion();
+             PreparedStatement ps = conexion.prepareStatement(sql)) {
+            ps.setString(1, torneo.getNombre());
+            ps.setString(2, torneo.getEstado().name());
+            ps.setString(3, torneo.getJuego().name());
+            ps.setString(4, torneo.getFormato().name());
+            ps.setString(5, torneo.getFechaI());
+            ps.setString(6, torneo.getFechaF());
+            ps.setInt(7, torneo.getMaxEquipos());
+            ps.executeUpdate();
+        } catch (SQLException e) {
+            if (CLAVE_DUPLICADA.equals(e.getSQLState())) {
+                throw new DuplicadoException("Ya existe un torneo con el nombre " + torneo.getNombre());
+            }
+            throw new DAOException("Error al crear el torneo " + torneo.getNombre() + ": " + e.getMessage(), e);
+        }
+
+        for (String s : torneo.getEquipos()) {
+            try (Connection conexion = GestorConexiones.getConexion();
+                 PreparedStatement ps = conexion.prepareStatement("INSERT INTO torneo_equipo (torneo, equipo, juego) VALUES(?, ?, CAST(? AS juego_enum))")) {
+                ps.setString(1, torneo.getNombre());
+                ps.setString(2, s);
+                ps.setString(3, torneo.getJuego().name());
+            } catch (SQLException e){
+                if (CLAVE_AJENA.equals(e.getSQLState())) {
+                    throw new NoEncontradoException("El equipo " + s + " no se encuentra en la vase de datos");
+                }
+                throw new DAOException("Error al relacionar el equipo " + s + " con el torneo " +torneo.getNombre() + ": " + e.getMessage(), e);
+            }
+        }
     }
 
     @Override
@@ -71,40 +106,40 @@ public class TorneoDAOJdbc implements TorneoDAO {
             throw new DAOException("Datos no válidos en la BD: " + e.getMessage(), e);
         }
     }
-}
 
-@Override
-public void actualizar(Torneo torneo) throws NoEncontradoException, DAOException {
+    @Override
+    public void actualizar(Torneo torneo) throws NoEncontradoException, DAOException {
 
-}
+    }
 
-@Override
-public void borrar(String nombre) throws NoEncontradoException, EstadoTorneoException, DAOException {
+    @Override
+    public void borrar(String nombre) throws NoEncontradoException, EstadoTorneoException, DAOException {
 
-}
+    }
 
-@Override
-public void inscribirEquipo(String nombreTorneo, String nombreEquipo) throws NoEncontradoException, JuegoIncompatibleException, JugadoresInsuficientesException, EquipoYaInscritoException, PlantillaLlenaException, EstadoTorneoException, DAOException {
+    @Override
+    public void inscribirEquipo(String nombreTorneo, String nombreEquipo) throws NoEncontradoException, JuegoIncompatibleException, JugadoresInsuficientesException, EquipoYaInscritoException, PlantillaLlenaException, EstadoTorneoException, DAOException {
 
-}
+    }
 
-@Override
-public void iniciarTorneo(String nombreTorneo) throws NoEncontradoException, EstadoTorneoException, EquiposInsuficientesException, DAOException {
+    @Override
+    public void iniciarTorneo(String nombreTorneo) throws NoEncontradoException, EstadoTorneoException, EquiposInsuficientesException, DAOException {
 
-}
+    }
 
-@Override
-public void finalizarTorneo(String nombreTorneo) throws NoEncontradoException, EstadoTorneoException, DAOException {
+    @Override
+    public void finalizarTorneo(String nombreTorneo) throws NoEncontradoException, EstadoTorneoException, DAOException {
 
-}
+    }
 
-@Override
-public List<Torneo> torneosPorJuego(Juego juego) throws DAOException {
-    return List.of();
-}
+    @Override
+    public List<Torneo> torneosPorJuego(Juego juego) throws DAOException {
+        return List.of();
+    }
 
-@Override
-public List<Torneo> torneosPorEstado(EstadoTorneo estado) throws DAOException {
-    return List.of();
-}
+    @Override
+    public List<Torneo> torneosPorEstado(EstadoTorneo estado) throws DAOException {
+        return List.of();
+    }
+
 }

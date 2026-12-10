@@ -24,15 +24,16 @@ import java.sql.Types;
 import java.util.ArrayList;
 import java.util.List;
 
+import static es.esports.dao.jbdc.CodigosSQLState.CLAVE_AJENA;
+import static es.esports.dao.jbdc.CodigosSQLState.CLAVE_DUPLICADA;
+
 public class JugadorDAOJdbc implements JugadorDAO {
 
     // Límites de plantilla: ajústalos a las reglas de vuestro proyecto
     private static final int MAX_JUGADORES = 7;
     private static final int MAX_TITULARES = 5;
 
-    // Códigos SQLState de PostgreSQL
-    private static final String CLAVE_DUPLICADA = "23505";
-    private static final String CLAVE_AJENA = "23503";
+
 
     private static final String COLUMNAS =
             "nickname, nombre, apellido1, apellido2, edad, juego, rol1, rol2, equipo, titular";

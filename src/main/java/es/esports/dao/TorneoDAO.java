@@ -30,7 +30,7 @@ public interface TorneoDAO {
          * @throws DAOException             si falla la lectura o escritura del fichero
          * @throws IllegalArgumentException si {@code torneo} es {@code null}
          */
-        void crear(Torneo torneo) throws DuplicadoException, DAOException;
+        void crear(Torneo torneo) throws DuplicadoException, DAOException, NoEncontradoException;
 
         /**
          * Busca un torneo por su nombre.
