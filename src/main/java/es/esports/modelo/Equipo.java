@@ -16,6 +16,8 @@ public class Equipo {
     private String tag;
     private Juego juego;
     private String organizacion;
+    public static final int MAX_TITULARES = 5;
+    public static final int MAX_PLANTILLA = 7;
 
     /**
      * Crea un equipo.

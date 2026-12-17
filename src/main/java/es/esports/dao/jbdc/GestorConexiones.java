@@ -9,9 +9,15 @@ import java.sql.SQLException;
 import java.util.Properties;
 
 public final class GestorConexiones {
-    private static HikariDataSource POOL = new HikariDataSource();
+    private static HikariDataSource pool;
+
+    private GestorConexiones() { }
 
     public static void iniciar(Properties props) throws DAOException {
+        if (props == null || props.getProperty("db.url") == null) {
+            throw new DAOException("Falta la propiedad db.url en la configuración");
+        }
+        cerrar();
         try {
             HikariConfig config = new HikariConfig();
             config.setJdbcUrl(props.getProperty("jdbc:postgresql:///ligagestion?stringtype=unspecified"));
@@ -20,17 +26,16 @@ public final class GestorConexiones {
             config.setMaximumPoolSize(20); /// como mucho 10 conexiones
             config.setMinimumIdle(2); /// al menos 2 abiertas y libres
             config.setConnectionTimeout(30_000); /// ms esperando una conexión libre
-            POOL = new HikariDataSource(config);
+            pool = new HikariDataSource(config);
         } catch (RuntimeException e) {          // Hikari solo lanza RuntimeException
             throw new DAOException("No se pudo conectar con la base de datos", e);
         }
     }
-    private GestorConexiones() { }
     public static Connection getConexion() throws SQLException {
-        return POOL.getConnection();
+        return pool.getConnection();
     }
     /// Se llama una vez, al cerrar la aplicación.
     public static void cerrar() {
-        POOL.close();
+        pool.close();
     }
 }
